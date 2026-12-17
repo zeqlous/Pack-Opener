@@ -1,24 +1,66 @@
-# Pack-Opener — Weighted Drop Engine
+# Apex Pack Simulator
 
-A browser-based simulation engine that models randomized item drops and rarity-weighted probability distributions, built with vanilla JavaScript.
+Open Apex Packs, replay past collection events, and see what an event really costs before you spend. Runs in the browser with vanilla JavaScript and no build step.
 
-**Live demo:** https://zeqlous.github.io/Pack-Opener/
+**Live:** https://zeqlous.github.io/Pack-Opener/
+
+![Apex Pack Simulator](docs/preview.png)
 
 ## Features
 
-- **Probability engine** — simulates weighted drop rates across multiple item rarity tiers.
-- **Responsive layout** — UI scales across desktop and mobile viewports.
-- **State management** — tracks opened packs and inventory state in real time.
+| Mode | What it does |
+|---|---|
+| **Apex Packs** | Standard 3-item packs with Legendary pity (30) and Heirloom pity (500), live pity meters and a spend tracker. |
+| **Godzilla Event** | Replay of the Nov 2026 collection event: 35 items, no duplicates, 2 free packs, 1,000 AC per pack, and the Dorsal Dagger for the full set (or a 0.045% early drop). |
+| **Cost Calculator** | Quick presets or a fully custom event. Shows the exact average, median, 90th-percentile and worst-case cost, a budget check, and a Monte Carlo simulation of up to 200k players. |
 
-## Tech Stack
+- **Sound:** procedurally generated with the Web Audio API, so there are no audio files. Soft by default.
+- **Hyper mode:** louder slot sounds, jackpot banners, screen flashes and shakes.
+- **Accessibility:** keyboard-navigable tabs, native dialogs, screen-reader announcements for every pull, and WCAG AA colour contrast. Respects `prefers-reduced-motion`.
+- **Shareable modes:** `#core`, `#godzilla` and `#calculator` links open the matching mode. Settings persist locally.
 
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
-- **Deployment:** GitHub Pages
+## Odds model
 
-## Local Setup
+| Rule | Value |
+|---|---|
+| Legendary per item | 2.53%, guaranteed within 30 packs |
+| Epic per item | 6.50% |
+| Heirloom Shards | 0.045% per pack, guaranteed by pack 500 |
+| AC to USD | 1,000 AC ≈ $10 |
+
+Event packs draw one unowned item at random. A pack that drops the final reward early contains only the reward. The calculator's exact figures are checked against its simulation.
+
+## Run locally
+
+ES modules need a local server; opening `index.html` directly won't work.
 
 ```bash
 git clone https://github.com/zeqlous/Pack-Opener.git
+cd Pack-Opener
+python -m http.server 8000   # then open http://localhost:8000
 ```
 
-Open `index.html` in your browser.
+## Configuration
+
+All odds, prices, events and calculator presets live in [`assets/js/config.js`](assets/js/config.js). To add an event, add an entry to `EVENTS` and a card to `CALC_PRESETS`.
+
+```
+assets/js/
+  config.js        odds, prices, events, presets
+  pitySystem.js    Apex Pack rolls
+  eventSystem.js   collection-event packs
+  calcMath.js      exact odds + Monte Carlo
+  sounds.js        Web Audio sound effects
+  effects.js       confetti, flashes, banners
+  ui.js            tabs, settings, reels, dialogs
+```
+
+See [ROADMAP.md](ROADMAP.md) for what's next.
+
+## Disclaimer
+
+Fan-made and not affiliated with or endorsed by Electronic Arts or Respawn Entertainment. Results are simulated. Real odds may differ.
+
+## License
+
+[MIT](LICENSE)

@@ -1,213 +1,265 @@
-import { ECONOMY } from './config.js';
+import { ECONOMY, PITY_LIMITS } from './config.js';
+import { SETTINGS, updateSettings, onSettingsChange } from './settings.js';
+import { SFX } from './sounds.js';
+
+const $ = (id) => document.getElementById(id);
 
 const DOM = {
-    openButton: document.getElementById('open-btn'),
-    totalPacks: document.getElementById('total-packs'),
-    heirloomCount: document.getElementById('heirloom-count'),
-    totalMoneyMain: document.getElementById('total-money-main'),
-    blurToggle: document.getElementById('blur-toggle'),
-    heirloomModal: document.getElementById('heirloom-modal'),
-    modalPacks: document.getElementById('modal-packs'),
-    modalMoney: document.getElementById('modal-money'),
-    modalCloseBtn: document.getElementById('modal-close-btn'),
-    sidebar: document.getElementById('sidebar'),
-    sidebarToggle: document.getElementById('sidebar-toggle'),
-    confettiContainer: document.getElementById('confetti-container'),
-    packStage: document.getElementById('pack-stage'),
-    toggleAnimBtn: document.getElementById('toggle-anim-btn'),
-    toggleSoundBtn: document.getElementById('toggle-sound-btn'),
-    strips: [
-        document.getElementById('strip-1'),
-        document.getElementById('strip-2'),
-        document.getElementById('strip-3')
-    ],
+    openButton: $('open-btn'),
+    resetButton: $('core-reset-btn'),
+    lastPull: $('core-last-pull'),
+    totalPacks: $('total-packs'),
+    heirloomCount: $('heirloom-count'),
+    totalMoneyMain: $('total-money-main'),
+    blurToggle: $('blur-toggle'),
+    packStage: $('pack-stage'),
+    strips: [$('strip-1'), $('strip-2'), $('strip-3')],
     counters: {
-        common: document.getElementById('count-common'),
-        rare: document.getElementById('count-rare'),
-        epic: document.getElementById('count-epic'),
-        legendary: document.getElementById('count-legendary')
-    }
+        common: $('count-common'),
+        rare: $('count-rare'),
+        epic: $('count-epic'),
+        legendary: $('count-legendary')
+    },
+    legendaryPity: { text: $('legendary-pity-text'), bar: $('legendary-pity-bar') },
+    heirloomPity: { text: $('heirloom-pity-text'), bar: $('heirloom-pity-bar') },
+    rewardDialog: $('reward-dialog'),
+    modalIcon: $('modal-icon'),
+    modalTitle: $('modal-title'),
+    modalPacksLabel: $('modal-packs-label'),
+    modalPacks: $('modal-packs'),
+    modalMoneyLabel: $('modal-money-label'),
+    modalMoney: $('modal-money'),
+    modalCloseBtn: $('modal-close-btn'),
+    announcer: $('sr-announcer')
 };
 
-export const SETTINGS = {
-    animationsEnabled: true,
-    soundEnabled: true
-};
-
-const ICON_MAP = {
-    animOn: 'assets/images/Animation_On.png',
-    animOff: 'assets/images/Animation_Off.png',
-    soundOn: 'assets/images/Sound_Enable.png',
-    soundOff: 'assets/images/Sound_Disable.png'
-};
-
-const SVG_MAP = {
+export const SVG_MAP = {
     common: 'assets/images/Metals_Common.svg',
-    rare: 'assets/images/Metals_Common.svg',
+    rare: 'assets/images/Metals_Rare.svg',
     epic: 'assets/images/Metals_Epic.svg',
     legendary: 'assets/images/Metals_Legendary.svg',
-    heirloom: 'assets/images/Metals_Shards.svg'
+    iconic: 'assets/images/Metals_Iconic.svg',
+    mythic: 'assets/images/Metals_Mythic.svg',
+    heirloom: 'assets/images/Metals_Shards.svg',
+    reward: 'assets/images/Reward_Dagger.svg'
 };
 
-// no audio implemented yet
-const AUDIO = {
-    roll: new Audio(''),
-    dink: new Audio(''),
-    heirloom: new Audio('')
-};
+const RARITY_WEIGHTS = { common: 1, rare: 2, epic: 3, legendary: 4, iconic: 5, mythic: 6, heirloom: 7, reward: 7 };
 
-const animIcon = document.getElementById('anim-icon');
-const soundIcon = document.getElementById('sound-icon');
+export function getHighestRarity(items) {
+    return items.reduce((highest, current) => {
+        return (RARITY_WEIGHTS[current] || 0) > (RARITY_WEIGHTS[highest] || 0) ? current : highest;
+    }, 'common');
+}
 
-function playSound(soundKey) {
-    if (!SETTINGS.soundEnabled) return;
-    const sound = AUDIO[soundKey];
-    if (sound) {
-        sound.currentTime = 0;
-        sound.play().catch(() => {});
+export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Screen reader announcement for results that otherwise only show visually
+export function announce(message) {
+    DOM.announcer.textContent = '';
+    setTimeout(() => { DOM.announcer.textContent = message; }, 50);
+}
+
+export function setMeter(bar, value, max) {
+    bar.setAttribute('aria-valuenow', String(value));
+    bar.querySelector('.meter-fill').style.width = `${max ? Math.min(100, (value / max) * 100) : 0}%`;
+}
+
+// ---------- Settings: header quick toggles + dialog ----------
+const soundToggle = $('sound-toggle');
+const hyperToggle = $('hyper-toggle');
+const settingsDialog = $('settings-dialog');
+const switches = { soundEnabled: $('set-sound'), animationsEnabled: $('set-anim'), hyperMode: $('set-hyper') };
+const volumeSlider = $('set-volume');
+
+onSettingsChange(s => {
+    soundToggle.setAttribute('aria-pressed', String(s.soundEnabled));
+    soundToggle.querySelector('use').setAttribute('href', s.soundEnabled ? '#i-sound-on' : '#i-sound-off');
+    hyperToggle.setAttribute('aria-pressed', String(s.hyperMode));
+    document.body.classList.toggle('hyper', s.hyperMode);
+    Object.entries(switches).forEach(([key, el]) => el.setAttribute('aria-checked', String(s[key])));
+    volumeSlider.value = Math.round(s.volume * 100);
+});
+
+soundToggle.addEventListener('click', () => updateSettings({ soundEnabled: !SETTINGS.soundEnabled }));
+hyperToggle.addEventListener('click', () => {
+    updateSettings({ hyperMode: !SETTINGS.hyperMode });
+    if (SETTINGS.hyperMode) SFX.preview();
+});
+Object.entries(switches).forEach(([key, el]) => {
+    el.addEventListener('click', () => updateSettings({ [key]: !SETTINGS[key] }));
+});
+volumeSlider.addEventListener('input', () => updateSettings({ volume: volumeSlider.value / 100 }));
+volumeSlider.addEventListener('change', () => SFX.click());
+$('set-preview').addEventListener('click', () => SFX.preview());
+$('settings-btn').addEventListener('click', () => settingsDialog.showModal());
+$('settings-close').addEventListener('click', () => settingsDialog.close());
+[settingsDialog, DOM.rewardDialog].forEach(dialog => {
+    // click on the backdrop closes
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+});
+
+// Browsers only allow audio after a user gesture
+document.addEventListener('pointerdown', () => SFX.unlock(), { once: true });
+
+// ---------- Mode tabs (WAI-ARIA tabs pattern + #hash routing) ----------
+const tabs = [...document.querySelectorAll('.mode-tabs [role="tab"]')];
+
+function selectMode(mode, { focus = false, updateHash = true } = {}) {
+    const tab = tabs.find(t => t.dataset.mode === mode) || tabs[0];
+    tabs.forEach(t => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+    });
+    document.querySelectorAll('[data-mode-panel]').forEach(panel => {
+        panel.hidden = panel.dataset.modePanel !== tab.dataset.mode;
+    });
+    if (focus) tab.focus();
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // keep the active tab visible on narrow screens
+    if (updateHash && location.hash !== `#${tab.dataset.mode}`) {
+        history.replaceState(null, '', `#${tab.dataset.mode}`);
     }
 }
 
-// User Action Interface Connections
-DOM.sidebarToggle.addEventListener('click', () => DOM.sidebar.classList.toggle('collapsed'));
-DOM.blurToggle.addEventListener('change', (e) => DOM.totalMoneyMain.classList.toggle('blurred', e.target.checked));
-
-DOM.toggleAnimBtn.addEventListener('click', () => {
-    SETTINGS.animationsEnabled = !SETTINGS.animationsEnabled;
-    animIcon.src = SETTINGS.animationsEnabled ? ICON_MAP.animOn : ICON_MAP.animOff;
-    DOM.toggleAnimBtn.classList.toggle('disabled-state', !SETTINGS.animationsEnabled);
+tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => { selectMode(tab.dataset.mode); SFX.click(); });
+    tab.addEventListener('keydown', (e) => {
+        const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        const next = tabs[(keys[e.key] + tabs.length) % tabs.length];
+        selectMode(next.dataset.mode, { focus: true });
+    });
 });
+window.addEventListener('hashchange', () => selectMode(location.hash.slice(1), { updateHash: false }));
+document.querySelector('.brand').addEventListener('click', (e) => { e.preventDefault(); selectMode('core'); });
+selectMode(location.hash.slice(1) || 'core', { updateHash: false });
 
-DOM.toggleSoundBtn.addEventListener('click', () => {
-    SETTINGS.soundEnabled = !SETTINGS.soundEnabled;
-    soundIcon.src = SETTINGS.soundEnabled ? ICON_MAP.soundOn : ICON_MAP.soundOff;
-    DOM.toggleSoundBtn.classList.toggle('disabled-state', !SETTINGS.soundEnabled);
+// ---------- Core pack readouts ----------
+DOM.blurToggle.addEventListener('click', () => {
+    const revealed = DOM.blurToggle.getAttribute('aria-pressed') !== 'true';
+    DOM.blurToggle.setAttribute('aria-pressed', String(revealed));
+    DOM.totalMoneyMain.classList.toggle('blurred', !revealed);
+    DOM.blurToggle.textContent = revealed ? 'Hide it again' : 'Reveal the damage';
 });
 
 export function updateMainCounters(state) {
-    DOM.totalPacks.textContent = state.totalPacksOpened;
+    DOM.totalPacks.textContent = state.totalPacksOpened.toLocaleString();
     DOM.heirloomCount.textContent = state.heirloomsEarned;
-    DOM.totalMoneyMain.textContent = ` $${(state.totalPacksOpened * ECONOMY.PACK_COST_USD).toFixed(2)} USD`;
+    DOM.totalMoneyMain.textContent = `$${(state.totalPacksOpened * ECONOMY.PACK_COST_USD).toFixed(2)}`;
 
     Object.keys(DOM.counters).forEach(rarity => {
-        DOM.counters[rarity].textContent = state.itemCounters[rarity];
+        DOM.counters[rarity].textContent = state.itemCounters[rarity].toLocaleString();
     });
+
+    DOM.legendaryPity.text.textContent = `${state.packsSinceLastLegendary} / ${PITY_LIMITS.LEGENDARY_PITY}`;
+    setMeter(DOM.legendaryPity.bar, state.packsSinceLastLegendary, PITY_LIMITS.LEGENDARY_PITY);
+    DOM.heirloomPity.text.textContent = `${state.packsSinceLastHeirloom} / ${PITY_LIMITS.HEIRLOOM_PITY}`;
+    setMeter(DOM.heirloomPity.bar, state.packsSinceLastHeirloom, PITY_LIMITS.HEIRLOOM_PITY);
 }
 
-export function buildSlotStrips(finalItems) {
-    const pool = ['common', 'rare', 'epic', 'legendary'];
-    
-    DOM.strips.forEach((strip, index) => {
+// ---------- Reels ----------
+const SPIN_POOL = ['common', 'rare', 'epic', 'legendary'];
+
+function createSlotNode(rarity) {
+    const node = document.createElement('div');
+    node.className = `slot-node ${rarity}`;
+    const matIcon = document.createElement('div');
+    matIcon.className = 'material-icon';
+    matIcon.style.backgroundImage = `url('${SVG_MAP[rarity] || SVG_MAP.common}')`;
+    node.appendChild(matIcon);
+    return node;
+}
+
+export function buildSlotStrips(finalItems, strips = DOM.strips, pool = SPIN_POOL) {
+    strips.forEach((strip, index) => {
         strip.innerHTML = '';
         strip.classList.remove('rolling');
+        strip.parentElement.classList.remove('landed');
+        strip.parentElement.dataset.tier = '';
         void strip.offsetWidth;
 
-        // True target award locked directly to the top edge mapping position index 0
+        // The real result sits at index 0; the strip scrolls down to land on it
         strip.appendChild(createSlotNode(finalItems[index]));
 
         if (SETTINGS.animationsEnabled) {
             const totalItemsInStrip = 15 + (index * 4);
             for (let i = 0; i < totalItemsInStrip - 1; i++) {
-                const randomRarity = pool[Math.floor(Math.random() * pool.length)];
-                strip.appendChild(createSlotNode(randomRarity));
+                strip.appendChild(createSlotNode(pool[Math.floor(Math.random() * pool.length)]));
             }
         }
     });
 }
 
-function createSlotNode(rarity) {
-    const node = document.createElement('div');
-    node.className = `slot-node ${rarity}`;
-
-    const matIcon = document.createElement('div');
-    matIcon.className = 'material-icon';
-    matIcon.style.backgroundImage = `url('${SVG_MAP[rarity]}')`;
-    
-    node.appendChild(matIcon);
-    return node;
+function markLanded(strip, tier) {
+    const win = strip.parentElement;
+    win.dataset.tier = tier;
+    win.classList.add('landed');
 }
 
-export function triggerSlotRoll(finalItems, callback) {
-    DOM.openButton.disabled = true;
-    buildSlotStrips(finalItems);
-    
+// options: { strips, button, pool } - defaults to the Apex Pack stage
+export function triggerSlotRoll(finalItems, callback, options = {}) {
+    const strips = options.strips || DOM.strips;
+    const button = options.button || DOM.openButton;
+    const hyper = SETTINGS.hyperMode;
+
+    button.disabled = true;
+    buildSlotStrips(finalItems, strips, options.pool);
+
     if (!SETTINGS.animationsEnabled) {
-        DOM.openButton.disabled = false;
+        strips.forEach((strip, i) => markLanded(strip, finalItems[i]));
+        SFX.land();
+        button.disabled = false;
         callback();
         return;
     }
 
-    playSound('roll');
+    // Hyper mode spins faster: more pulls per minute
+    const base = hyper ? 0.8 : 1.0;
+    const step = hyper ? 0.3 : 0.4;
+    const durations = strips.map((_, i) => base + i * step);
+    SFX.spin(durations);
 
-    DOM.strips.forEach((strip, index) => {
-        const duration = 1.0 + (index * 0.4);
-        strip.style.animationDuration = `${duration}s`;
+    strips.forEach((strip, index) => {
+        strip.style.animationDuration = `${durations[index]}s`;
         strip.classList.add('rolling');
-
         setTimeout(() => {
-            playSound('dink');
-        }, duration * 1000);
+            SFX.land();
+            markLanded(strip, finalItems[index]);
+        }, durations[index] * 1000);
     });
 
-    const entireSequenceDuration = (1.0 + (2 * 0.4)) * 1000;
     setTimeout(() => {
-        DOM.openButton.disabled = false;
+        button.disabled = false;
         callback();
-    }, entireSequenceDuration);
+    }, Math.max(...durations) * 1000);
 }
 
-export function triggerConfettiBurst(rarity) {
-    if (!SETTINGS.animationsEnabled) return;
-
-    const colors = {
-        common: ['#ffffff', '#aaaaaa'],
-        rare: ['#2a75d3', '#1c4a85'],
-        epic: ['#8a2be2', '#531b8a'],
-        legendary: ['#ffd700', '#ffa500'],
-        heirloom: ['#da292a', '#ff4d4d']
-    };
-
-    const targetColors = colors[rarity] || colors.common;
-    const stageRect = DOM.packStage.getBoundingClientRect();
-    
-    // Position exact origin from the middle crosshair bounds coordinates of the cards
-    const originX = stageRect.left + (stageRect.width / 2);
-    const originY = stageRect.top + (stageRect.height / 2);
-
-    for (let i = 0; i < 75; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'confetti-particle';
-        particle.style.backgroundColor = targetColors[Math.floor(Math.random() * targetColors.length)];
-        
-        particle.style.left = `${originX}px`;
-        particle.style.top = `${originY}px`;
-
-        const upwardVelocity = -(300 + Math.random() * 400); 
-        const lateralSpread = (Math.random() - 0.5) * 400;   
-        const randomRotation = `${360 + Math.random() * 360}deg`;
-
-        particle.style.setProperty('--targetX', `${lateralSpread}px`);
-        particle.style.setProperty('--targetY', `${upwardVelocity}px`);
-        particle.style.setProperty('--targetRotate', randomRotation);
-        
-        particle.style.animationDelay = `${Math.random() * 0.1}s`;
-        particle.style.transform = `scale(${0.6 + Math.random() * 0.8})`;
-
-        DOM.confettiContainer.appendChild(particle);
-
-        setTimeout(() => particle.remove(), 2000);
-    }
+// ---------- Reward dialog ----------
+export function displayRewardModal({ title, packsLabel, packs, moneyLabel, money, buttonText, icon = SVG_MAP.heirloom }) {
+    DOM.modalIcon.src = icon;
+    DOM.modalTitle.textContent = title;
+    DOM.modalPacksLabel.textContent = packsLabel;
+    DOM.modalPacks.textContent = packs;
+    DOM.modalMoneyLabel.textContent = moneyLabel;
+    DOM.modalMoney.textContent = money;
+    DOM.modalCloseBtn.textContent = buttonText;
+    if (!DOM.rewardDialog.open) DOM.rewardDialog.showModal();
 }
 
 export function displayHeirloomModal(packsCount) {
-    playSound('heirloom');
-    DOM.modalPacks.textContent = packsCount;
-    DOM.modalMoney.textContent = (packsCount * ECONOMY.PACK_COST_USD).toFixed(2);
-    DOM.heirloomModal.classList.remove('hidden');
+    displayRewardModal({
+        title: 'Heirloom Shards earned!',
+        packsLabel: 'Packs it took',
+        packs: packsCount.toLocaleString(),
+        moneyLabel: 'Estimated cash spent',
+        money: `$${(packsCount * ECONOMY.PACK_COST_USD).toFixed(2)}`,
+        buttonText: 'Claim Shards & Continue',
+        icon: SVG_MAP.heirloom
+    });
 }
 
-export function hideHeirloomModal() {
-    DOM.heirloomModal.classList.add('hidden');
-}
+DOM.modalCloseBtn.addEventListener('click', () => DOM.rewardDialog.close());
 
 export { DOM };

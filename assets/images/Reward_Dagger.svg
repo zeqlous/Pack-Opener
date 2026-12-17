@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Stand-in icon for an event final reward (dagger with a jagged dorsal-fin blade) -->
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4c2"/>
+      <stop offset="0.55" stop-color="#ffd700"/>
+      <stop offset="1" stop-color="#da292a"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4d4d"/>
+      <stop offset="1" stop-color="#7a0a0a"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-45 24 24)">
+    <!-- blade with dorsal spikes -->
+    <path d="M24 2 L28 10 L31 9 L29 14 L32 14 L29 19 L31 20 L28 27 L20 27 L19 21 L16.5 19.5 L19 17 L16.5 14 L19 12 L20 7 Z" fill="url(#blade)" stroke="#5c3d00" stroke-width="0.8" stroke-linejoin="round"/>
+    <path d="M24 4 L24 26" stroke="#fff8dc" stroke-width="0.8" opacity="0.7"/>
+    <!-- guard -->
+    <path d="M15 27 L33 27 L31 31 L17 31 Z" fill="#ffd700" stroke="#5c3d00" stroke-width="0.8" stroke-linejoin="round"/>
+    <!-- grip -->
+    <rect x="21.5" y="31" width="5" height="11" rx="1" fill="url(#grip)" stroke="#3a0000" stroke-width="0.8"/>
+    <!-- pommel -->
+    <path d="M24 42 L27.5 44.5 L24 47 L20.5 44.5 Z" fill="#ffd700" stroke="#5c3d00" stroke-width="0.8"/>
+  </g>
+</svg>

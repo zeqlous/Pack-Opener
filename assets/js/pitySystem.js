@@ -1,13 +1,13 @@
 import { DROP_RATES, PITY_LIMITS } from './config.js';
 
-function rollItemRarity() {
-    const roll = Math.random() * 100;
+export function rollItemRarity(rng = Math.random) {
+    const roll = rng() * 100;
     if (roll < DROP_RATES.LEGENDARY_PER_ITEM) {
         return 'legendary';
     } else if (roll < (DROP_RATES.LEGENDARY_PER_ITEM + DROP_RATES.EPIC_PER_ITEM)) {
         return 'epic';
     } else {
-        return Math.random() < DROP_RATES.COMMON_VS_RARE_BIAS ? 'common' : 'rare';
+        return rng() < DROP_RATES.COMMON_VS_RARE_BIAS ? 'common' : 'rare';
     }
 }
 

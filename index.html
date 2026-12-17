@@ -4,88 +4,289 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apex Pack Simulator</title>
+    <meta name="description" content="Open Apex Packs, replay past collection events and calculate what an event really costs before you spend: free, fan-made Apex Legends pack simulator.">
+    <meta name="theme-color" content="#0d0d0f">
+    <meta property="og:title" content="Apex Pack Simulator">
+    <meta property="og:description" content="Open packs, replay past events, and see the real cost of any collection event before you buy.">
+    <meta property="og:type" content="website">
     <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="settings-toolbar">
-        <button id="toggle-anim-btn" title="Toggle Animations" class="tool-btn">
-            <img id="anim-icon" src="assets/images/Animation_On.png" alt="Animations Toggle">
-        </button>
-        <button id="toggle-sound-btn" title="Toggle Audio" class="tool-btn">
-            <img id="sound-icon" src="assets/images/Sound_Enable.png" alt="Audio Toggle">
-        </button>
-    </div>
+    <!-- Reusable inline icons -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-sound-on" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-sound-off" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2 1.6 2.5-.4 1 2.4 2.4 1-.4 2.5 1.6 2-1.6 2 .4 2.5-2.4 1-1 2.4-2.5-.4-2 1.6-2-1.6-2.5.4-1-2.4-2.4-1 .4-2.5L2.8 12l1.6-2-.4-2.5 2.4-1 1-2.4 2.5.4z"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2L4 14h6.5L9 22l10-12.5h-6.6z"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+        <symbol id="i-logo" viewBox="0 0 32 32"><path fill="currentColor" d="M16 2L2 28h7.5L16 15.5 22.5 28H30z"/><path fill="#0d0d0f" d="M16 19.5l-3.2 6h6.4z"/></symbol>
+    </svg>
 
-    <nav id="sidebar" class="sidebar collapsed">
-        <button id="sidebar-toggle" class="sidebar-toggle-btn">☰</button>
-        <div class="sidebar-content">
-            <h3>Pack Modes</h3>
-            <ul>
-                <li class="active">Core Rare Pack</li>
-                <li class="locked">Event Packs (Coming Soon)</li>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="#core" aria-label="Apex Pack Simulator home">
+                <svg class="brand-logo" aria-hidden="true"><use href="#i-logo"/></svg>
+                <span class="brand-name">Apex Pack<span class="brand-accent">Sim</span></span>
+            </a>
+
+            <nav class="mode-tabs" role="tablist" aria-label="Simulator modes">
+                <button class="tab" role="tab" id="tab-core" aria-controls="panel-core" aria-selected="true" data-mode="core">Apex Packs</button>
+                <button class="tab" role="tab" id="tab-godzilla" aria-controls="panel-godzilla" aria-selected="false" tabindex="-1" data-mode="godzilla">Godzilla Event <span class="tab-badge">Nov '26</span></button>
+                <button class="tab" role="tab" id="tab-calculator" aria-controls="panel-calculator" aria-selected="false" tabindex="-1" data-mode="calculator">Cost Calculator</button>
+            </nav>
+
+            <div class="header-actions">
+                <button id="hyper-toggle" class="hyper-chip" aria-pressed="false" title="Hyper mode: louder sounds, flashes and shakes">
+                    <svg aria-hidden="true"><use href="#i-bolt"/></svg>
+                    <span>Hyper</span>
+                </button>
+                <button id="sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Sound effects">
+                    <svg aria-hidden="true"><use href="#i-sound-on"/></svg>
+                </button>
+                <button id="settings-btn" class="icon-btn" aria-label="Settings" aria-haspopup="dialog">
+                    <svg aria-hidden="true"><use href="#i-settings"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+        <!-- ========== Apex Packs ========== -->
+        <section class="panel" id="panel-core" role="tabpanel" aria-labelledby="tab-core" data-mode-panel="core">
+            <div class="hero">
+                <p class="eyebrow">Standard Apex Pack</p>
+                <h1>Apex Pack Opener</h1>
+                <p class="lede">3 items per pack. A Legendary is guaranteed within 30 packs and Heirloom Shards within 500.</p>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat">
+                    <span class="stat-title">Packs opened</span>
+                    <span class="stat-number" id="total-packs">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-title">Heirlooms</span>
+                    <span class="stat-number heirloom-text" id="heirloom-count">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-title">Cash burned</span>
+                    <span class="stat-number money-text blurred" id="total-money-main">$0.00</span>
+                    <button id="blur-toggle" class="link-btn" aria-pressed="false" aria-controls="total-money-main">Reveal the damage</button>
+                </div>
+            </div>
+
+            <ul class="rarity-chips" aria-label="Items pulled by rarity">
+                <li class="chip common-text"><span class="chip-dot common"></span>Common <strong id="count-common">0</strong></li>
+                <li class="chip rare-text"><span class="chip-dot rare"></span>Rare <strong id="count-rare">0</strong></li>
+                <li class="chip epic-text"><span class="chip-dot epic"></span>Epic <strong id="count-epic">0</strong></li>
+                <li class="chip legendary-text"><span class="chip-dot legendary"></span>Legendary <strong id="count-legendary">0</strong></li>
             </ul>
-        </div>
-    </nav>
 
-    <div class="game-container">
-        <h1>Apex Pack Opener</h1>
-        
-        <div class="main-stats">
-            Total Packs Opened: <span id="total-packs">0</span> | 
-            Heirlooms: <span id="heirloom-count">0</span>
-            <br>
-            <div class="money-tracker-container">
-                Total Cash Burned: 
-                <span id="total-money-main" class="money-text font-bold blurred"> $0.00 USD</span>
-                <label class="toggle-blur-btn">
-                    <input type="checkbox" id="blur-toggle" checked>
-                    <span class="toggle-text">Toggle Debt to EA</span>
-                </label>
+            <div class="pity-meters">
+                <div class="meter">
+                    <div class="meter-label"><span>Legendary pity</span><span id="legendary-pity-text">0 / 30</span></div>
+                    <div class="meter-track" role="progressbar" aria-label="Packs since last Legendary" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="legendary-pity-bar"><div class="meter-fill legendary-fill"></div></div>
+                </div>
+                <div class="meter">
+                    <div class="meter-label"><span>Heirloom pity</span><span id="heirloom-pity-text">0 / 500</span></div>
+                    <div class="meter-track" role="progressbar" aria-label="Packs since last Heirloom" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="heirloom-pity-bar"><div class="meter-fill heirloom-fill"></div></div>
+                </div>
             </div>
-        </div>
 
-        <div class="counter-grid">
-            <div class="counter-box common-text">Commons: <span id="count-common">0</span></div>
-            <div class="counter-box rare-text">Rares: <span id="count-rare">0</span></div>
-            <div class="counter-box epic-text">Epics: <span id="count-epic">0</span></div>
-            <div class="counter-box legendary-text">Legendaries: <span id="count-legendary">0</span></div>
-        </div>
-
-        <div class="pack-stage" id="pack-stage">
-            <div class="card-slot-window">
-                <div class="card-strip" id="strip-1"></div>
+            <div class="pack-stage" id="pack-stage" aria-hidden="true">
+                <div class="card-slot-window"><div class="card-strip" id="strip-1"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="strip-2"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="strip-3"></div></div>
             </div>
-            <div class="card-slot-window">
-                <div class="card-strip" id="strip-2"></div>
+            <p class="pull-result" id="core-last-pull">Hit open and pray.</p>
+
+            <div class="action-row">
+                <button id="open-btn" class="btn btn-primary btn-lg">Open Apex Pack</button>
+                <button id="core-reset-btn" class="btn btn-ghost">Reset</button>
             </div>
-            <div class="card-slot-window">
-                <div class="card-strip" id="strip-3"></div>
+        </section>
+
+        <!-- ========== Godzilla Event ========== -->
+        <section class="panel" id="panel-godzilla" role="tabpanel" aria-labelledby="tab-godzilla" data-mode-panel="godzilla" hidden>
+            <div class="hero hero-event">
+                <p class="eyebrow">Past event replay · Nov 10 – Dec 1, 2026</p>
+                <h1>Apex x Godzilla</h1>
+                <p class="lede">35 items, no duplicates, 2 free packs. Collect them all for the Dorsal Dagger, or hit the 0.045% early drop.</p>
             </div>
+
+            <div class="stat-row">
+                <div class="stat">
+                    <span class="stat-title">Packs opened</span>
+                    <span class="stat-number" id="gz-packs">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-title">Free packs left</span>
+                    <span class="stat-number" id="gz-free">2</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-title">Spent</span>
+                    <span class="stat-number ac-text" id="gz-ac">0 AC</span>
+                    <span class="stat-sub money-text" id="gz-usd">$0.00</span>
+                </div>
+            </div>
+
+            <div class="meter meter-wide">
+                <div class="meter-label">
+                    <span>Collection <strong id="gz-progress-text">0 / 35</strong></span>
+                    <span id="gz-reward-status" class="reward-status">Dorsal Dagger: Locked</span>
+                </div>
+                <div class="meter-track meter-lg" role="progressbar" aria-label="Godzilla collection progress" aria-valuemin="0" aria-valuemax="35" aria-valuenow="0" id="gz-progress-bar"><div class="meter-fill collection-fill" id="gz-progress-fill"></div></div>
+            </div>
+
+            <div class="pack-stage" id="gz-pack-stage" aria-hidden="true">
+                <div class="card-slot-window"><div class="card-strip" id="gz-strip-1"></div></div>
+                <div class="card-slot-window event-slot"><span class="event-slot-label">Event item</span><div class="card-strip" id="gz-strip-2"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="gz-strip-3"></div></div>
+            </div>
+            <p id="gz-last-pull" class="pull-result">Each pack holds 1 new event item in the middle slot.</p>
+
+            <div class="action-row">
+                <button id="gz-open-btn" class="btn btn-primary btn-lg">Open Event Pack</button>
+                <button id="gz-reset-btn" class="btn btn-ghost">Reset</button>
+            </div>
+
+            <h2 class="section-heading">Collection</h2>
+            <ul id="gz-collection" class="collection-grid" aria-label="Godzilla event items"></ul>
+        </section>
+
+        <!-- ========== Cost Calculator ========== -->
+        <section class="panel panel-wide" id="panel-calculator" role="tabpanel" aria-labelledby="tab-calculator" data-mode-panel="calculator" hidden>
+            <div class="hero">
+                <p class="eyebrow">Know before you buy</p>
+                <h1>Event Cost Calculator</h1>
+                <p class="lede">Pick an event or build your own: see the average bill, the unlucky bill and the worst case before you spend.</p>
+            </div>
+
+            <h2 class="section-heading">Quick presets</h2>
+            <div id="calc-presets" class="preset-grid"></div>
+
+            <h2 class="section-heading">Customize</h2>
+            <form id="calc-form" class="calc-form" autocomplete="off">
+                <fieldset>
+                    <legend>Collection</legend>
+                    <label class="mythic-text">Mythic items <input type="number" name="mythic" min="0" step="1" inputmode="numeric"></label>
+                    <label class="iconic-text">Iconic items <input type="number" name="iconic" min="0" step="1" inputmode="numeric"></label>
+                    <label class="legendary-text">Legendary items <input type="number" name="legendary" min="0" step="1" inputmode="numeric"></label>
+                    <label class="epic-text">Epic items <input type="number" name="epic" min="0" step="1" inputmode="numeric"></label>
+                    <label>Items you already own <input type="number" name="startOwned" min="0" step="1" inputmode="numeric"></label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Packs</legend>
+                    <label>Pack price (AC) <input type="number" name="packCostAC" min="0" step="50" inputmode="numeric"></label>
+                    <label>Free packs <input type="number" name="freePacks" min="0" step="1" inputmode="numeric"></label>
+                    <label>Event items per pack <input type="number" name="eventItemsPerPack" min="1" step="1" inputmode="numeric"></label>
+                    <label>USD per 1,000 AC <input type="number" name="usdPer1000" min="0" step="0.01" inputmode="decimal"></label>
+                    <label class="check-label"><input type="checkbox" name="allowDuplicates"> Duplicates can drop</label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Final reward</legend>
+                    <label>Reward name <input type="text" name="rewardName" maxlength="40"></label>
+                    <label>Drop chance per pack (%) <input type="number" name="chancePercent" min="0" max="100" step="0.005" inputmode="decimal"></label>
+                    <label>Hard pity: guaranteed by pack # <input type="number" name="pityPacks" min="0" step="1" inputmode="numeric" placeholder="0 = none"></label>
+                    <label class="check-label"><input type="checkbox" name="grantOnCompletion"> Guaranteed for the full collection</label>
+                </fieldset>
+            </form>
+
+            <div class="calc-results">
+                <h2 class="section-heading">The bill</h2>
+                <div id="calc-exact" class="stat-cards" aria-live="polite"></div>
+
+                <div class="budget-box">
+                    <label for="calc-budget">Budget check: what does <span class="money-text">$</span>
+                        <input type="number" id="calc-budget" min="0" step="5" value="50" inputmode="decimal"> get me?</label>
+                    <p id="calc-budget-result" aria-live="polite"></p>
+                </div>
+
+                <h2 class="section-heading">Simulation</h2>
+                <div class="sim-controls">
+                    <label>Players to simulate <input type="number" id="calc-players" min="100" max="200000" step="100" value="10000"></label>
+                    <button type="button" id="calc-sim-btn" class="btn btn-primary">Simulate</button>
+                </div>
+                <div id="calc-sim-progress" class="meter-track sim-progress" hidden><div class="meter-fill"></div></div>
+                <div id="calc-sim" class="stat-cards" aria-live="polite"></div>
+                <div id="calc-histogram" class="histogram"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p class="disclaimer">Fan-made simulator. Not affiliated with or endorsed by Electronic Arts or Respawn Entertainment. Odds follow EA's published rates where available; every result is simulated. Please spend responsibly.</p>
+        <div class="footer-links">
+            <span>Discord: @zeqlous</span>
+            <a href="https://github.com/zeqlous/Pack-Opener" target="_blank" rel="noopener" class="footer-icon" aria-label="Source code on GitHub (opens in a new tab)">
+                <svg aria-hidden="true"><use href="#i-github"/></svg>
+            </a>
         </div>
-
-        <button id="open-btn">Open Apex Pack</button>
-    </div>
-
-    <div id="heirloom-modal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h2 class="heirloom-text animate-pulse">HEIRLOOM SHARDS EARNED!</h2>
-            <hr class="modal-divider">
-            <p>Packs it took to find this one: <strong id="modal-packs">0</strong></p>
-            <p>Estimated IRL cash spent: <strong class="money-text">$<span id="modal-money">0.00</span> USD</strong></p>
-            <button id="modal-close-btn">Claim Shards & Continue</button>
-        </div>
-    </div>
-
-    <footer class="social-links">
-        <span class="discord-tag">Discord: @zeqlous</span>
-        <a href="https://github.com/zeqlous" target="_blank" title="GitHub Repo" class="social-icon github">
-            <img src="assets/images/github.png" alt="GitHub Logo" class="git-logo">
-        </a>
     </footer>
 
-    <div id="confetti-container" class="hidden-pointer"></div>
+    <!-- Reward pop-up -->
+    <dialog id="reward-dialog" class="dialog reward-dialog" aria-labelledby="modal-title">
+        <img id="modal-icon" class="reward-icon" src="assets/images/Metals_Shards.svg" alt="">
+        <h2 id="modal-title" class="reward-title">HEIRLOOM SHARDS EARNED!</h2>
+        <div class="modal-divider"></div>
+        <dl class="reward-facts">
+            <div><dt id="modal-packs-label">Packs it took</dt><dd id="modal-packs">0</dd></div>
+            <div><dt id="modal-money-label">Estimated cash spent</dt><dd id="modal-money" class="money-text">$0.00</dd></div>
+        </dl>
+        <button id="modal-close-btn" class="btn btn-primary btn-block" autofocus>Claim &amp; Continue</button>
+    </dialog>
+
+    <!-- Settings -->
+    <dialog id="settings-dialog" class="dialog settings-dialog" aria-labelledby="settings-title">
+        <div class="dialog-head">
+            <h2 id="settings-title">Settings</h2>
+            <button class="icon-btn" id="settings-close" aria-label="Close settings"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="setting-row">
+            <div>
+                <p class="setting-name" id="set-sound-label">Sound effects</p>
+                <p class="setting-desc">Spin ticks, reel stops and reveal chimes.</p>
+            </div>
+            <button class="switch" role="switch" id="set-sound" aria-labelledby="set-sound-label" aria-checked="true"></button>
+        </div>
+        <div class="setting-row">
+            <div>
+                <p class="setting-name"><label for="set-volume">Volume</label></p>
+            </div>
+            <input type="range" id="set-volume" min="0" max="100" step="5" value="60">
+        </div>
+        <div class="setting-row">
+            <div>
+                <p class="setting-name" id="set-anim-label">Animations</p>
+                <p class="setting-desc">Reel spins and confetti. Off by default if your system asks for reduced motion.</p>
+            </div>
+            <button class="switch" role="switch" id="set-anim" aria-labelledby="set-anim-label" aria-checked="true"></button>
+        </div>
+        <div class="setting-row setting-hyper">
+            <div>
+                <p class="setting-name" id="set-hyper-label">Hyper mode <svg class="inline-icon" aria-hidden="true"><use href="#i-bolt"/></svg></p>
+                <p class="setting-desc">For the real gamblers: loud slot sounds, jackpot sirens, screen flashes and shakes. Contains flashing effects.</p>
+            </div>
+            <button class="switch" role="switch" id="set-hyper" aria-labelledby="set-hyper-label" aria-checked="false"></button>
+        </div>
+        <button id="set-preview" class="btn btn-ghost btn-block">Play a test sound</button>
+    </dialog>
+
+    <div id="fx-layer" class="fx-layer" aria-hidden="true">
+        <div id="fx-flash" class="fx-flash"></div>
+        <div id="fx-banner" class="fx-banner"></div>
+    </div>
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <script type="module" src="assets/js/script.js"></script>
 </body>
