@@ -57,6 +57,12 @@ assets/js/
 
 See [ROADMAP.md](ROADMAP.md) for what's next.
 
+## Icon credits
+
+- Interface icons and logo mark: [Material Symbols](https://fonts.google.com/icons) by Google, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- Event reward dagger: ["Plain dagger"](https://game-icons.net/1x1/lorc/plain-dagger.html) by Lorc, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured with an outline added and the background removed
+- GitHub mark: [Simple Icons](https://simpleicons.org), CC0
+
 ## Disclaimer
 
 Fan-made and not affiliated with or endorsed by Electronic Arts or Respawn Entertainment. Results are simulated. Real odds may differ.
