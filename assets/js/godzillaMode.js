@@ -1,6 +1,6 @@
 import { EVENTS, ECONOMY } from './config.js';
 import { createEventState, openEventPack, isEventFinished } from './eventSystem.js';
-import { triggerSlotRoll, displayRewardModal, getHighestRarity, announce, setMeter, capitalize, SVG_MAP } from './ui.js';
+import { triggerSlotRoll, displayRewardModal, getHighestRarity, announce, setMeter, updateRarityChips, bestPack, capitalize, SVG_MAP } from './ui.js';
 import { celebrate } from './effects.js';
 import { SFX } from './sounds.js';
 
@@ -21,16 +21,28 @@ const el = {
     openBtn: document.getElementById('gz-open-btn'),
     resetBtn: document.getElementById('gz-reset-btn'),
     collection: document.getElementById('gz-collection'),
+    batchButtons: [...document.querySelectorAll('#gz-batch [data-batch]')],
+    counters: Object.fromEntries(['common', 'rare', 'epic', 'legendary', 'iconic', 'mythic']
+        .map(tier => [tier, document.getElementById(`gz-count-${tier}`)])),
     strips: [1, 2, 3].map(i => document.getElementById(`gz-strip-${i}`))
 };
 
-const SPIN_POOL = ['common', 'rare', 'epic', 'epic', 'legendary', 'iconic', 'mythic'];
+const SPIN_POOL = ['common', 'rare', 'epic', 'epic', 'legendary', 'iconic', 'reward'];
 const fmtAC = (ac) => `${ac.toLocaleString()} AC`;
 const fmtUSD = (ac) => `$${(ac * ECONOMY.AC_TO_USD).toFixed(2)}`;
 
 let state = createEventState(EVENT);
+let pulled = {};       // every item pulled this run by rarity, filler slots included
+let batch = 1;
+let rolling = false;
 let tileNodes = [];
 let rewardTile = null;
+
+// The mythic counts as one of the event's items
+const collectionTotal = () => state.items.length + 1;
+const collectionOwned = () => state.owned.size + (state.rewardObtained ? 1 : 0);
+// One event item per pack and no duplicates, so the packs left match the items left
+const nextBatch = () => Math.min(batch, collectionTotal() - collectionOwned());
 
 function makeTile(tierClass, tierLabel, name, icon) {
     const tile = document.createElement('li');
@@ -59,7 +71,7 @@ function buildCollectionGrid() {
         el.collection.appendChild(tile);
         return tile;
     });
-    rewardTile = makeTile('reward reward-tile', 'Final reward', REWARD_NAME, SVG_MAP.reward);
+    rewardTile = makeTile('reward reward-tile', `Mythic ${EVENT.finalReward.type}`, REWARD_NAME, SVG_MAP.reward);
     el.collection.appendChild(rewardTile);
 }
 
@@ -68,10 +80,10 @@ function setTileOwned(tile, owned) {
     tile.querySelector('.tile-status').textContent = owned ? ', collected' : ', not collected';
 }
 
-function render(justPulled = []) {
+function render(justPulled = [], gained = {}) {
     const acSpent = state.paidPacks * EVENT.packCostAC;
-    const total = state.items.length;
-    const owned = state.owned.size;
+    const total = collectionTotal();
+    const owned = collectionOwned();
 
     el.packs.textContent = state.packsOpened;
     el.free.textContent = Math.max(0, EVENT.freePacks - state.packsOpened);
@@ -90,6 +102,7 @@ function render(justPulled = []) {
         tile.classList.toggle('just-pulled', justPulled.includes(id));
     });
     setTileOwned(rewardTile, state.rewardObtained);
+    updateRarityChips(el.counters, pulled, gained);
 
     updateOpenButton();
 }
@@ -100,10 +113,14 @@ function updateOpenButton() {
         el.openBtn.disabled = true;
         return;
     }
-    const freeLeft = EVENT.freePacks - state.packsOpened;
-    el.openBtn.textContent = freeLeft > 0
-        ? `Open Free Pack (${freeLeft} left)`
-        : `Open Event Pack · ${fmtAC(EVENT.packCostAC)}`;
+    const count = nextBatch();
+    const freeLeft = Math.max(0, EVENT.freePacks - state.packsOpened);
+    const cost = fmtAC(Math.max(0, count - freeLeft) * EVENT.packCostAC);
+    if (count === 1) {
+        el.openBtn.textContent = freeLeft > 0 ? `Open Free Pack (${freeLeft} left)` : `Open Event Pack · ${cost}`;
+    } else {
+        el.openBtn.textContent = `Open ${count} Packs · ${cost}`;
+    }
 }
 
 function showRewardModal() {
@@ -119,41 +136,67 @@ function showRewardModal() {
     });
 }
 
-function openPack() {
-    if (isEventFinished(state)) return;
+// Adds the tier only when the item's name doesn't already say it
+function itemLabel({ name, tier }) {
+    return name.toLowerCase().includes(tier) ? name : `${name} (${capitalize(tier)})`;
+}
 
-    const result = openEventPack(state, EVENT);
-    el.resetBtn.disabled = true;
+function setRolling(on) {
+    rolling = on;
+    el.resetBtn.disabled = on;
+    el.batchButtons.forEach(btn => { btn.disabled = on; });
+}
 
-    triggerSlotRoll(result.slots, () => {
-        el.resetBtn.disabled = false;
+function openPacks() {
+    if (rolling || isEventFinished(state)) return;
 
-        let message;
-        if (result.rewardPack) {
-            el.lastPull.innerHTML = `<strong class="reward-text">${REWARD_NAME}</strong> dropped early! Keep going to finish the collection.`;
-            message = `${REWARD_NAME} dropped early!`;
-        } else {
-            const item = result.eventItems[0];
-            const extra = result.rewardGranted ? ` Collection complete: <strong class="reward-text">${REWARD_NAME}</strong> unlocked!` : '';
-            el.lastPull.innerHTML = item ? `Pulled <strong class="${item.tier}-text"></strong>.${extra}` : 'No event items left in this pack.';
-            if (item) el.lastPull.querySelector('strong').textContent = `${item.name} (${capitalize(item.tier)})`;
-            message = item ? `Pulled ${item.name}, ${item.tier}. ${state.owned.size} of ${state.items.length} collected.` : '';
-            if (result.rewardGranted) message += ` ${REWARD_NAME} unlocked!`;
-        }
-        announce(message);
+    const results = Array.from({ length: nextBatch() }, () => openEventPack(state, EVENT));
+    const reward = results.find(result => result.rewardGranted);
+    const items = results.flatMap(result => result.eventItems);
 
-        render(result.eventItems.map(item => item.id));
+    const gained = {};
+    results.flatMap(result => result.slots).forEach(slot => {
+        const tier = slot === 'reward' ? 'mythic' : slot;
+        gained[tier] = (gained[tier] || 0) + 1;
+        pulled[tier] = (pulled[tier] || 0) + 1;
+    });
 
-        const peak = result.rewardGranted || result.rewardPack ? 'reward' : getHighestRarity(result.slots);
+    // The reels show the best pack of the batch
+    const bestSlots = bestPack(results.map(result => result.slots));
+    const peak = getHighestRarity(bestSlots);
+    setRolling(true);
+
+    triggerSlotRoll(bestSlots, () => {
+        setRolling(false);
+
+        const names = [];
+        if (reward) names.push({ tier: 'reward', text: `${REWARD_NAME} (Mythic)` });
+        items.forEach(item => names.push({ tier: item.tier, text: itemLabel(item) }));
+
+        let note = '';
+        if (isEventFinished(state)) note = ' Collection complete!';
+        else if (reward) note = ' Dropped early! Keep going to finish the collection.';
+
+        el.lastPull.textContent = 'Pulled ';
+        names.forEach(({ tier, text }, i) => {
+            const strong = document.createElement('strong');
+            strong.className = `${tier}-text`;
+            strong.textContent = text;
+            el.lastPull.append(i ? ', ' : '', strong);
+        });
+        el.lastPull.append(`.${note}`);
+        announce(`Pulled ${names.map(n => n.text).join(', ')}. ${collectionOwned()} of ${collectionTotal()} collected.${note}`);
+
+        render(items.map(item => item.id), gained);
         SFX.reveal(peak);
         celebrate(peak, el.stage);
-        if (result.rewardGranted) showRewardModal();
-        updateOpenButton(); // triggerSlotRoll re-enables the button; keep it disabled once finished
+        if (reward) showRewardModal();
     }, { strips: el.strips, button: el.openBtn, pool: SPIN_POOL });
 }
 
 function reset() {
     state = createEventState(EVENT);
+    pulled = {};
     el.strips.forEach(strip => {
         strip.innerHTML = '';
         strip.classList.remove('rolling');
@@ -164,8 +207,14 @@ function reset() {
     render();
 }
 
-el.openBtn.addEventListener('click', openPack);
+el.openBtn.addEventListener('click', openPacks);
 el.resetBtn.addEventListener('click', reset);
+el.batchButtons.forEach(btn => btn.addEventListener('click', () => {
+    batch = Number(btn.dataset.batch);
+    el.batchButtons.forEach(other => other.setAttribute('aria-pressed', String(other === btn)));
+    updateOpenButton();
+    SFX.click();
+}));
 
 buildCollectionGrid();
 render();

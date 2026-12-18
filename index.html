@@ -60,13 +60,37 @@
     <main id="main" tabindex="-1">
 
         <!-- ========== Apex Packs ========== -->
-        <section class="panel" id="panel-core" role="tabpanel" aria-labelledby="tab-core" data-mode-panel="core">
+        <section class="panel panel-split" id="panel-core" role="tabpanel" aria-labelledby="tab-core" data-mode-panel="core">
             <div class="hero">
                 <p class="eyebrow">Standard Apex Pack</p>
                 <h1>Apex Pack Opener</h1>
                 <p class="lede">3 items per pack. A Legendary is guaranteed within 30 packs and Heirloom Shards within 500.</p>
             </div>
 
+            <div class="split-main">
+            <div class="pack-stage" id="pack-stage" aria-hidden="true">
+                <div class="card-slot-window"><div class="card-strip" id="strip-1"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="strip-2"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="strip-3"></div></div>
+            </div>
+            <p class="pull-result" id="core-last-pull">Hit open and pray.</p>
+
+            <div class="batch-row">
+                <span class="batch-label" aria-hidden="true">Packs per roll</span>
+                <div class="batch-group" id="core-batch" role="group" aria-label="Packs to open at once">
+                    <button type="button" class="step-btn" data-step="-50" aria-label="Remove 50 packs">−50</button><button type="button" class="step-btn" data-step="-5" aria-label="Remove 5 packs">−5</button><button type="button" class="step-btn" data-step="-1" aria-label="Remove 1 pack">−1</button>
+                    <input type="number" id="core-batch-input" min="1" max="500" step="1" value="1" inputmode="numeric" aria-label="Packs to open at once">
+                    <button type="button" class="step-btn" data-step="1" aria-label="Add 1 pack">+1</button><button type="button" class="step-btn" data-step="5" aria-label="Add 5 packs">+5</button><button type="button" class="step-btn" data-step="50" aria-label="Add 50 packs">+50</button>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button id="open-btn" class="btn btn-primary btn-lg">Open Apex Pack</button>
+                <button id="core-reset-btn" class="btn btn-ghost">Reset</button>
+            </div>
+            </div>
+
+            <div class="split-side">
             <div class="stat-row">
                 <div class="stat">
                     <span class="stat-title">Packs opened</span>
@@ -84,10 +108,10 @@
             </div>
 
             <ul class="rarity-chips" aria-label="Items pulled by rarity">
-                <li class="chip common-text"><span class="chip-dot common"></span>Common <strong id="count-common">0</strong></li>
-                <li class="chip rare-text"><span class="chip-dot rare"></span>Rare <strong id="count-rare">0</strong></li>
-                <li class="chip epic-text"><span class="chip-dot epic"></span>Epic <strong id="count-epic">0</strong></li>
-                <li class="chip legendary-text"><span class="chip-dot legendary"></span>Legendary <strong id="count-legendary">0</strong></li>
+                <li class="chip common-text"><span class="chip-dot common"></span>Common <strong id="count-common">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip rare-text"><span class="chip-dot rare"></span>Rare <strong id="count-rare">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip epic-text"><span class="chip-dot epic"></span>Epic <strong id="count-epic">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip legendary-text"><span class="chip-dot legendary"></span>Legendary <strong id="count-legendary">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
             </ul>
 
             <div class="pity-meters">
@@ -100,28 +124,18 @@
                     <div class="meter-track" role="progressbar" aria-label="Packs since last Heirloom" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="heirloom-pity-bar"><div class="meter-fill heirloom-fill"></div></div>
                 </div>
             </div>
-
-            <div class="pack-stage" id="pack-stage" aria-hidden="true">
-                <div class="card-slot-window"><div class="card-strip" id="strip-1"></div></div>
-                <div class="card-slot-window"><div class="card-strip" id="strip-2"></div></div>
-                <div class="card-slot-window"><div class="card-strip" id="strip-3"></div></div>
-            </div>
-            <p class="pull-result" id="core-last-pull">Hit open and pray.</p>
-
-            <div class="action-row">
-                <button id="open-btn" class="btn btn-primary btn-lg">Open Apex Pack</button>
-                <button id="core-reset-btn" class="btn btn-ghost">Reset</button>
             </div>
         </section>
 
         <!-- ========== Godzilla Event ========== -->
-        <section class="panel" id="panel-godzilla" role="tabpanel" aria-labelledby="tab-godzilla" data-mode-panel="godzilla" hidden>
+        <section class="panel panel-split panel-event" id="panel-godzilla" role="tabpanel" aria-labelledby="tab-godzilla" data-mode-panel="godzilla" hidden>
             <div class="hero hero-event">
                 <p class="eyebrow">Past event replay · Nov 10 – Dec 1, 2026</p>
                 <h1>Apex x Godzilla</h1>
-                <p class="lede">35 items, no duplicates, 2 free packs. Collect them all for the Dorsal Dagger, or hit the 0.045% early drop.</p>
+                <p class="lede">35 items, no duplicates, 2 free packs. Mythic Dorsal Dagger: 0.045% in every pack, guaranteed in the last one.</p>
             </div>
 
+            <div class="split-main">
             <div class="stat-row">
                 <div class="stat">
                     <span class="stat-title">Packs opened</span>
@@ -138,6 +152,30 @@
                 </div>
             </div>
 
+            <div class="pack-stage" id="gz-pack-stage" aria-hidden="true">
+                <div class="card-slot-window"><div class="card-strip" id="gz-strip-1"></div></div>
+                <div class="card-slot-window event-slot"><span class="event-slot-label">Event item</span><div class="card-strip" id="gz-strip-2"></div></div>
+                <div class="card-slot-window"><div class="card-strip" id="gz-strip-3"></div></div>
+            </div>
+            <p id="gz-last-pull" class="pull-result">Each pack holds 1 new event item in the middle slot.</p>
+
+            <div class="batch-row">
+                <span class="batch-label" aria-hidden="true">Packs per roll</span>
+                <div class="batch-group" id="gz-batch" role="group" aria-label="Packs to open at once">
+                    <button type="button" class="step-btn" data-batch="1" aria-pressed="true">1 pack</button>
+                    <button type="button" class="step-btn" data-batch="4" aria-pressed="false">4 packs</button>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button id="gz-open-btn" class="btn btn-primary btn-lg">Open Event Pack</button>
+                <button id="gz-reset-btn" class="btn btn-ghost">Reset</button>
+            </div>
+
+            </div>
+
+            <div class="split-side">
+            <h2 class="sr-only">Collection</h2>
             <div class="meter meter-wide">
                 <div class="meter-label">
                     <span>Collection <strong id="gz-progress-text">0 / 35</strong></span>
@@ -146,24 +184,20 @@
                 <div class="meter-track meter-lg" role="progressbar" aria-label="Godzilla collection progress" aria-valuemin="0" aria-valuemax="35" aria-valuenow="0" id="gz-progress-bar"><div class="meter-fill collection-fill" id="gz-progress-fill"></div></div>
             </div>
 
-            <div class="pack-stage" id="gz-pack-stage" aria-hidden="true">
-                <div class="card-slot-window"><div class="card-strip" id="gz-strip-1"></div></div>
-                <div class="card-slot-window event-slot"><span class="event-slot-label">Event item</span><div class="card-strip" id="gz-strip-2"></div></div>
-                <div class="card-slot-window"><div class="card-strip" id="gz-strip-3"></div></div>
-            </div>
-            <p id="gz-last-pull" class="pull-result">Each pack holds 1 new event item in the middle slot.</p>
-
-            <div class="action-row">
-                <button id="gz-open-btn" class="btn btn-primary btn-lg">Open Event Pack</button>
-                <button id="gz-reset-btn" class="btn btn-ghost">Reset</button>
-            </div>
-
-            <h2 class="section-heading">Collection</h2>
+            <ul class="rarity-chips" aria-label="All items pulled by rarity">
+                <li class="chip common-text"><span class="chip-dot common"></span>Common <strong id="gz-count-common">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip rare-text"><span class="chip-dot rare"></span>Rare <strong id="gz-count-rare">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip epic-text"><span class="chip-dot epic"></span>Epic <strong id="gz-count-epic">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip legendary-text"><span class="chip-dot legendary"></span>Legendary <strong id="gz-count-legendary">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip iconic-text"><span class="chip-dot iconic"></span>Iconic <strong id="gz-count-iconic">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+                <li class="chip mythic-text"><span class="chip-dot mythic"></span>Mythic <strong id="gz-count-mythic">0</strong><span class="chip-gain" aria-hidden="true"></span></li>
+            </ul>
             <ul id="gz-collection" class="collection-grid" aria-label="Godzilla event items"></ul>
+            </div>
         </section>
 
         <!-- ========== Cost Calculator ========== -->
-        <section class="panel panel-wide" id="panel-calculator" role="tabpanel" aria-labelledby="tab-calculator" data-mode-panel="calculator" hidden>
+        <section class="panel panel-wide panel-calc" id="panel-calculator" role="tabpanel" aria-labelledby="tab-calculator" data-mode-panel="calculator" hidden>
             <div class="hero">
                 <p class="eyebrow">Know before you buy</p>
                 <h1>Event Cost Calculator</h1>
@@ -173,6 +207,7 @@
             <h2 class="section-heading">Quick presets</h2>
             <div id="calc-presets" class="preset-grid"></div>
 
+            <div class="calc-custom">
             <h2 class="section-heading">Customize</h2>
             <form id="calc-form" class="calc-form" autocomplete="off">
                 <fieldset>
@@ -181,7 +216,7 @@
                     <label class="iconic-text">Iconic items <input type="number" name="iconic" min="0" step="1" inputmode="numeric"></label>
                     <label class="legendary-text">Legendary items <input type="number" name="legendary" min="0" step="1" inputmode="numeric"></label>
                     <label class="epic-text">Epic items <input type="number" name="epic" min="0" step="1" inputmode="numeric"></label>
-                    <label>Items you already own <input type="number" name="startOwned" min="0" step="1" inputmode="numeric"></label>
+                    <label>Already owned <input type="number" name="startOwned" min="0" step="1" inputmode="numeric"></label>
                 </fieldset>
 
                 <fieldset>
@@ -197,12 +232,14 @@
                     <legend>Final reward</legend>
                     <label>Reward name <input type="text" name="rewardName" maxlength="40"></label>
                     <label>Drop chance per pack (%) <input type="number" name="chancePercent" min="0" max="100" step="0.005" inputmode="decimal"></label>
-                    <label>Hard pity: guaranteed by pack # <input type="number" name="pityPacks" min="0" step="1" inputmode="numeric" placeholder="0 = none"></label>
+                    <label>Hard pity (pack #) <input type="number" name="pityPacks" min="0" step="1" inputmode="numeric" placeholder="0 = none"></label>
                     <label class="check-label"><input type="checkbox" name="grantOnCompletion"> Guaranteed for the full collection</label>
+                    <label class="check-label"><input type="checkbox" name="isLastItem"> Reward is the set's last item</label>
                 </fieldset>
             </form>
+            </div>
 
-            <div class="calc-results">
+            <div class="calc-results calc-bill">
                 <h2 class="section-heading">The bill</h2>
                 <div id="calc-exact" class="stat-cards" aria-live="polite"></div>
 
@@ -212,6 +249,9 @@
                     <p id="calc-budget-result" aria-live="polite"></p>
                 </div>
 
+            </div>
+
+            <div class="calc-results calc-simulation">
                 <h2 class="section-heading">Simulation</h2>
                 <div class="sim-controls">
                     <label>Players to simulate <input type="number" id="calc-players" min="100" max="200000" step="100" value="10000"></label>

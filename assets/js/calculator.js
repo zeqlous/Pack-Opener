@@ -39,7 +39,8 @@ function readConfig() {
             name: form.elements.rewardName.value.trim() || 'Final Reward',
             chancePercent: Math.min(100, Math.max(0, num('chancePercent'))),
             pityPacks: Math.max(0, Math.floor(num('pityPacks'))),
-            grantOnCompletion: form.elements.grantOnCompletion.checked
+            grantOnCompletion: form.elements.grantOnCompletion.checked,
+            isLastItem: form.elements.isLastItem.checked
         }
     };
 }
@@ -57,6 +58,7 @@ function loadPreset(preset) {
     form.elements.chancePercent.value = cfg.finalReward.chancePercent;
     form.elements.pityPacks.value = cfg.finalReward.pityPacks || 0;
     form.elements.grantOnCompletion.checked = cfg.finalReward.grantOnCompletion;
+    form.elements.isLastItem.checked = !!cfg.finalReward.isLastItem;
     markActivePreset(preset.id);
     recalc({ keepPreset: true });
 }

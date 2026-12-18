@@ -1,5 +1,5 @@
-import { generatePackResults } from './pitySystem.js';
-import { updateMainCounters, triggerSlotRoll, displayHeirloomModal, getHighestRarity, announce, capitalize, DOM } from './ui.js';
+import { openPackBatch } from './pitySystem.js';
+import { updateMainCounters, triggerSlotRoll, displayHeirloomModal, getHighestRarity, bestPack, announce, capitalize, DOM } from './ui.js';
 import { celebrate } from './effects.js';
 import { SFX } from './sounds.js';
 import './godzillaMode.js';
@@ -17,52 +17,64 @@ function freshState() {
 
 let state = freshState();
 
-function describePack(items) {
-    const counts = {};
-    items.forEach(tier => { counts[tier] = (counts[tier] || 0) + 1; });
+const MAX_BATCH = 500;
+const batchInput = document.getElementById('core-batch-input');
+
+function getBatch() {
+    return Math.min(MAX_BATCH, Math.max(1, Math.floor(Number(batchInput.value)) || 1));
+}
+
+function updateOpenLabel() {
+    const n = getBatch();
+    DOM.openButton.textContent = n === 1 ? 'Open Apex Pack' : `Open ${n} Packs`;
+}
+
+function setBatch(n) {
+    batchInput.value = Math.min(MAX_BATCH, Math.max(1, n));
+    updateOpenLabel();
+}
+
+function describeItems(counts, format = (tier, text) => text) {
     return ['legendary', 'epic', 'rare', 'common']
         .filter(tier => counts[tier])
-        .map(tier => `${counts[tier]} ${capitalize(tier)}`)
+        .map(tier => format(tier, `${counts[tier].toLocaleString()} ${capitalize(tier)}`))
         .join(', ');
 }
 
-function executePackOpening() {
-    state.totalPacksOpened++;
-    state.packsSinceLastHeirloom++;
-    state.packsSinceLastLegendary++;
+const inTierColor = (tier, text) => `<strong class="${tier}-text">${text}</strong>`;
 
-    const results = generatePackResults(state);
+function executePackOpening() {
+    const count = getBatch();
+    setBatch(count);
+    const firstPack = state.totalPacksOpened + 1;
+    const { packs, gained, heirloomPacks } = openPackBatch(state, count);
+
+    // The reels show the best pack of the batch
+    const bestItems = bestPack(packs.map(pack => pack.items));
+    const peak = getHighestRarity(bestItems);
     DOM.resetButton.disabled = true;
 
-    triggerSlotRoll(results.items, () => {
+    triggerSlotRoll(bestItems, () => {
         DOM.resetButton.disabled = false;
+        SFX.reveal(peak);
+        celebrate(peak, DOM.packStage);
+        updateMainCounters(state, gained);
 
-        if (results.isHeirloom) {
-            state.heirloomsEarned++;
-            state.itemCounters.heirloom += 3;
-            SFX.reveal('heirloom');
-            celebrate('heirloom', DOM.packStage);
-            displayHeirloomModal(state.packsSinceLastHeirloom);
-            state.packsSinceLastHeirloom = 0;
-            DOM.lastPull.innerHTML = '<strong class="heirloom-text">Heirloom Shards!</strong> Go touch grass, you earned it.';
-            announce('Heirloom Shards earned!');
-            updateMainCounters(state);
+        const summary = describeItems(gained);
+        const summaryHTML = describeItems(gained, inTierColor);
+        const range = count === 1
+            ? `Pack #${firstPack.toLocaleString()}`
+            : `Packs #${firstPack.toLocaleString()}–${state.totalPacksOpened.toLocaleString()}`;
+
+        if (heirloomPacks.length) {
+            displayHeirloomModal(heirloomPacks);
+            DOM.lastPull.innerHTML = `<strong class="heirloom-text">Heirloom Shards!</strong> ${count === 1 ? 'Go touch grass, you earned it.' : `${range}: ${summaryHTML}`}`;
+            announce(`Heirloom Shards earned! ${summary}`);
             return;
         }
 
-        results.items.forEach(item => { state.itemCounters[item]++; });
-        if (results.items.includes('legendary')) state.packsSinceLastLegendary = 0;
-
-        const peak = getHighestRarity(results.items);
-        SFX.reveal(peak);
-        celebrate(peak, DOM.packStage);
-
-        const summary = describePack(results.items);
-        DOM.lastPull.innerHTML = `Pack #${state.totalPacksOpened.toLocaleString()}: <strong class="${peak}-text"></strong>`;
-        DOM.lastPull.querySelector('strong').textContent = summary;
-        announce(`Pack ${state.totalPacksOpened}: ${summary}`);
-
-        updateMainCounters(state);
+        DOM.lastPull.innerHTML = `${range}: ${summaryHTML}${count > 1 ? '<span class="pull-note">Showing the best pack</span>' : ''}`;
+        announce(`${range}: ${summary}`);
     });
 }
 
@@ -79,4 +91,14 @@ function resetCore() {
 
 DOM.openButton.addEventListener('click', executePackOpening);
 DOM.resetButton.addEventListener('click', resetCore);
+batchInput.addEventListener('input', updateOpenLabel);
+batchInput.addEventListener('change', () => setBatch(getBatch()));
+document.getElementById('core-batch').addEventListener('click', (e) => {
+    const step = Number(e.target.closest('[data-step]')?.dataset.step);
+    if (!step) return;
+    const n = getBatch();
+    setBatch(n === 1 && step > 1 ? step : n + step); // from the default 1, +5 and +50 land on 5 and 50
+    SFX.click();
+});
+setBatch(1);
 updateMainCounters(state);

@@ -3,7 +3,6 @@
 ## Next up
 - [ ] **Real Godzilla item names and art:** replace the placeholder names in `config.js` and add an event banner.
 - [ ] **Shareable calculator links:** encode the calculator inputs in the URL so a setup can be sent to someone.
-- [ ] **Open x10 / auto-open:** bulk opening with a summary screen, sized for hyper mode.
 - [ ] **Session history:** a log of notable pulls (Legendary+, heirlooms) with pack numbers.
 
 ## Later
@@ -23,3 +22,4 @@
 - [x] Cost Calculator: presets, exact odds, hard pity, budget check, Monte Carlo
 - [x] Redesign: tabbed layout, settings, accessibility pass
 - [x] Sound effects with a soft default and hyper mode
+- [x] Batch opening (1 to 500 Apex Packs, 1 or 4 event packs) with rarity totals

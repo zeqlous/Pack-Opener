@@ -40,3 +40,31 @@ export function generatePackResults(gameState) {
 
     return { isHeirloom: false, items: packItems };
 }
+
+// Opens `count` packs in a row, updating the pity counters and totals in `state`.
+export function openPackBatch(state, count) {
+    const packs = [];
+    const gained = { common: 0, rare: 0, epic: 0, legendary: 0, heirloom: 0 };
+    const heirloomPacks = [];   // how many packs each heirloom took
+
+    for (let i = 0; i < count; i++) {
+        state.totalPacksOpened++;
+        state.packsSinceLastHeirloom++;
+        state.packsSinceLastLegendary++;
+
+        const pack = generatePackResults(state);
+        pack.items.forEach(tier => {
+            state.itemCounters[tier]++;
+            gained[tier]++;
+        });
+        if (pack.isHeirloom) {
+            state.heirloomsEarned++;
+            heirloomPacks.push(state.packsSinceLastHeirloom);
+            state.packsSinceLastHeirloom = 0;
+        } else if (pack.items.includes('legendary')) {
+            state.packsSinceLastLegendary = 0;
+        }
+        packs.push(pack);
+    }
+    return { packs, gained, heirloomPacks };
+}

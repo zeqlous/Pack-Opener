@@ -52,6 +52,22 @@ export function getHighestRarity(items) {
     }, 'common');
 }
 
+// The pack holding the rarest item
+export function bestPack(packs) {
+    const rank = (items) => RARITY_WEIGHTS[getHighestRarity(items)];
+    return packs.reduce((best, pack) => rank(pack) > rank(best) ? pack : best);
+}
+
+// Rarity chips: running totals, plus what the latest pull added
+export function updateRarityChips(counters, totals, gained = {}) {
+    Object.entries(counters).forEach(([tier, el]) => {
+        el.textContent = (totals[tier] || 0).toLocaleString();
+        const gain = el.parentElement.querySelector('.chip-gain');
+        gain.textContent = gained[tier] ? `+${gained[tier].toLocaleString()}` : '';
+        el.parentElement.classList.toggle('gained', !!gained[tier]);
+    });
+}
+
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Screen reader announcement for results that otherwise only show visually
@@ -144,14 +160,12 @@ DOM.blurToggle.addEventListener('click', () => {
     DOM.blurToggle.textContent = revealed ? 'Hide it again' : 'Reveal the damage';
 });
 
-export function updateMainCounters(state) {
+export function updateMainCounters(state, gained) {
     DOM.totalPacks.textContent = state.totalPacksOpened.toLocaleString();
     DOM.heirloomCount.textContent = state.heirloomsEarned;
     DOM.totalMoneyMain.textContent = `$${(state.totalPacksOpened * ECONOMY.PACK_COST_USD).toFixed(2)}`;
 
-    Object.keys(DOM.counters).forEach(rarity => {
-        DOM.counters[rarity].textContent = state.itemCounters[rarity].toLocaleString();
-    });
+    updateRarityChips(DOM.counters, state.itemCounters, gained);
 
     DOM.legendaryPity.text.textContent = `${state.packsSinceLastLegendary} / ${PITY_LIMITS.LEGENDARY_PITY}`;
     setMeter(DOM.legendaryPity.bar, state.packsSinceLastLegendary, PITY_LIMITS.LEGENDARY_PITY);
@@ -248,10 +262,13 @@ export function displayRewardModal({ title, packsLabel, packs, moneyLabel, money
     if (!DOM.rewardDialog.open) DOM.rewardDialog.showModal();
 }
 
-export function displayHeirloomModal(packsCount) {
+// heirloomPacks: how many packs each heirloom in the batch took
+export function displayHeirloomModal(heirloomPacks) {
+    const packsCount = heirloomPacks.reduce((sum, n) => sum + n, 0);
+    const many = heirloomPacks.length > 1;
     displayRewardModal({
-        title: 'Heirloom Shards earned!',
-        packsLabel: 'Packs it took',
+        title: many ? `${heirloomPacks.length}x Heirloom Shards earned!` : 'Heirloom Shards earned!',
+        packsLabel: many ? 'Packs they took' : 'Packs it took',
         packs: packsCount.toLocaleString(),
         moneyLabel: 'Estimated cash spent',
         money: `$${(packsCount * ECONOMY.PACK_COST_USD).toFixed(2)}`,

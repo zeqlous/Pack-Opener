@@ -35,7 +35,7 @@ export function createEventState(cfg, items = buildEventItems(cfg)) {
     }
     if (items.length > 0 && state.owned.size === items.length) {
         state.completePack = 0;
-        if (cfg.finalReward?.grantOnCompletion) {
+        if (cfg.finalReward?.grantOnCompletion && !cfg.finalReward.isLastItem) {
             state.rewardObtained = true;
             state.rewardPack = 0;
         }
@@ -60,16 +60,29 @@ export function openEventPack(state, cfg, rng = Math.random) {
     const pityPacks = Math.floor(cfg.finalReward?.pityPacks || 0);
     const pityHit = pityPacks > 0 && state.packsOpened >= pityPacks;
 
-    // 1. Final-reward roll (or hard pity): a reward pack holds only the reward (like an heirloom pack)
-    if (!state.rewardObtained && (pityHit || (rewardChance > 0 && rng() < rewardChance))) {
+    // When the reward is itself the set's last item, it is all that's left once the rest are owned
+    const lastItemDue = !!cfg.finalReward?.grantOnCompletion && !!cfg.finalReward.isLastItem
+        && state.items.length > 0 && state.owned.size === state.items.length;
+    const guaranteed = pityHit || lastItemDue;
+
+    // Filler slots roll with core pack odds; the event item (or reward) sits in the middle
+    const buildSlots = (eventTiers) => {
+        const filler = Array.from({ length: fillerCount }, () => rollItemRarity(rng));
+        const half = Math.ceil(fillerCount / 2);
+        return [...filler.slice(0, half), ...eventTiers, ...filler.slice(half)];
+    };
+
+    // 1. Final-reward roll (or guarantee): the reward replaces the pack's event items
+    if (!state.rewardObtained && (guaranteed || (rewardChance > 0 && rng() < rewardChance))) {
         state.rewardObtained = true;
         state.rewardPack = state.packsOpened;
         return {
             paid,
             rewardPack: true,
             rewardGranted: true,
+            guaranteed,
             eventItems: [],
-            slots: Array(itemsPerPack + fillerCount).fill('reward'),
+            slots: buildSlots(['reward']),
             complete: state.owned.size === state.items.length
         };
     }
@@ -98,16 +111,13 @@ export function openEventPack(state, cfg, rng = Math.random) {
     const complete = state.items.length > 0 && state.owned.size === state.items.length;
     let rewardGranted = false;
     if (complete && state.completePack === null) state.completePack = state.packsOpened;
-    if (complete && !state.rewardObtained && cfg.finalReward?.grantOnCompletion) {
+    if (complete && !state.rewardObtained && cfg.finalReward?.grantOnCompletion && !cfg.finalReward.isLastItem) {
         state.rewardObtained = true;
         state.rewardPack = state.packsOpened;
         rewardGranted = true;
     }
 
-    // 4. Filler slots roll with core pack odds; the event item sits in the middle
-    const filler = Array.from({ length: fillerCount }, () => rollItemRarity(rng));
-    const half = Math.ceil(fillerCount / 2);
-    const slots = [...filler.slice(0, half), ...eventItems.map(item => item.tier), ...filler.slice(half)];
+    const slots = buildSlots(eventItems.map(item => item.tier));
 
     return { paid, rewardPack: false, rewardGranted, eventItems, slots, complete };
 }

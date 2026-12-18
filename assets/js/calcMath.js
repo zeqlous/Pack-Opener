@@ -25,7 +25,8 @@ function distQuantile(dist, q) {
  * Exact odds for a no-duplicate event.
  * Each pack: with chance p it is a reward-only pack, otherwise it gives k new items.
  * The reward is guaranteed at the first of:
- *   - the pack that completes the collection (if grantOnCompletion and there are items)
+ *   - the pack that completes the collection (if grantOnCompletion and there are items),
+ *     or the pack after it if the reward is the set's own last item (isLastItem)
  *   - the hard pity pack (if pityPacks > 0)
  * Returns null when duplicates are on (no closed form here; use the simulation).
  */
@@ -50,12 +51,13 @@ export function exactStats(cfg) {
     const paidOf = (packs) => Math.max(0, packs - free);
 
     // Pack by which the reward is guaranteed (Infinity = never guaranteed)
-    const cap = Math.min(grant ? m : Infinity, pity > 0 ? pity : Infinity);
+    const ownPack = grant && !!cfg.finalReward.isLastItem;
+    const cap = Math.min(grant ? m + (ownPack ? 1 : 0) : Infinity, pity > 0 ? pity : Infinity);
 
     // Owning everything: a reward that arrives as its own pack (roll or pity) costs one extra pack
     let everything = null;
     if (grant && m > 0) {
-        const pSeparate = pity > 0 && pity <= m ? 1 : 1 - Math.pow(1 - p, m);
+        const pSeparate = ownPack || (pity > 0 && pity <= m) ? 1 : 1 - Math.pow(1 - p, m);
         const dist = [{ packs: m, prob: 1 - pSeparate }, { packs: m + 1, prob: pSeparate }].filter(d => d.prob > 0);
         everything = {
             expPacks: dist.reduce((s, d) => s + d.packs * d.prob, 0),

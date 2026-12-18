@@ -10,8 +10,8 @@ Open Apex Packs, replay past collection events, and see what an event really cos
 
 | Mode | What it does |
 |---|---|
-| **Apex Packs** | Standard 3-item packs with Legendary pity (30) and Heirloom pity (500), live pity meters and a spend tracker. |
-| **Godzilla Event** | Replay of the Nov 2026 collection event: 35 items, no duplicates, 2 free packs, 1,000 AC per pack, and the Dorsal Dagger for the full set (or a 0.045% early drop). |
+| **Apex Packs** | Standard 3-item packs with Legendary pity (30) and Heirloom pity (500), live pity meters, rarity totals and a spend tracker. Open 1 to 500 packs at once. |
+| **Godzilla Event** | Replay of the Nov 2026 collection event: 35 items, no duplicates, 2 free packs, 1,000 AC per pack, and one mythic, the Dorsal Dagger: 0.045% in every pack, guaranteed in the last. Open 1 or 4 packs at once. |
 | **Cost Calculator** | Quick presets or a fully custom event. Shows the exact average, median, 90th-percentile and worst-case cost, a budget check, and a Monte Carlo simulation of up to 200k players. |
 
 - **Sound:** procedurally generated with the Web Audio API, so there are no audio files. Soft by default.
@@ -28,7 +28,7 @@ Open Apex Packs, replay past collection events, and see what an event really cos
 | Heirloom Shards | 0.045% per pack, guaranteed by pack 500 |
 | AC to USD | 1,000 AC ≈ $10 |
 
-Event packs draw one unowned item at random. A pack that drops the final reward early contains only the reward. The calculator's exact figures are checked against its simulation.
+Event packs draw one unowned item at random. The Godzilla event's mythic is one of its 35 items: it has a 0.045% chance in every pack and is guaranteed in the last one. The calculator's exact figures are checked against its simulation.
 
 ## Run locally
 

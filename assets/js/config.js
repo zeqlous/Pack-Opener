@@ -29,10 +29,10 @@ export const EVENTS = {
         id: 'godzilla',
         name: 'Apex x Godzilla Event',
         dates: 'Nov 10 – Dec 1, 2026',
-        tiers: { mythic: 1, iconic: 8, legendary: 10, epic: 16 },
+        // The event's one mythic is the finalReward below, for 35 items in all
+        tiers: { mythic: 0, iconic: 8, legendary: 10, epic: 16 },
         // TODO: swap these placeholders for the real item names
         itemNames: {
-            mythic: placeholderNames('mythic', 1),
             iconic: placeholderNames('iconic', 8),
             legendary: placeholderNames('legendary', 10),
             epic: placeholderNames('epic', 16)
@@ -44,8 +44,10 @@ export const EVENTS = {
         fillerSlots: 2,        // non-event slots in each pack, rolled with core pack odds
         finalReward: {
             name: 'Dorsal Dagger',
+            type: 'Melee',             // what the mythic is in this event: 'Melee', 'Skin', ...
             chancePercent: 0.045,      // per-pack early drop chance (same as heirloom)
-            grantOnCompletion: true,   // guaranteed once every event item is owned
+            grantOnCompletion: true,   // guaranteed by the end of the collection
+            isLastItem: true,          // it is one of the set's items: takes a pack of its own, the last one at the latest
             pityPacks: 0               // optional hard pity: guaranteed by this pack number (0 = none)
         }
     }
@@ -60,7 +62,7 @@ export const CALC_PRESETS = [
         id: 'godzilla',
         name: 'Godzilla Event',
         tag: 'Past event · Nov 2026',
-        description: '35 items, 2 free packs, Dorsal Dagger for the full set.',
+        description: '35 items, 2 free packs, Dorsal Dagger by the last pack.',
         config: EVENTS.GODZILLA
     },
     {
