@@ -18,7 +18,7 @@ export const ECONOMY = {
 // Order used when building a collection (rarest first)
 export const EVENT_TIERS = ['mythic', 'iconic', 'legendary', 'epic'];
 
-// Builds placeholder names like "Legendary Skin 3" - replace with real item names
+// Generic item names like "Legendary Skin 3": events are named, individual items are not
 function placeholderNames(tier, count) {
     const label = tier.charAt(0).toUpperCase() + tier.slice(1);
     return Array.from({ length: count }, (_, i) => count === 1 ? `${label} Skin` : `${label} Skin ${i + 1}`);
@@ -31,7 +31,6 @@ export const EVENTS = {
         dates: 'Nov 10 – Dec 1, 2026',
         // The event's one mythic is the finalReward below, for 35 items in all
         tiers: { mythic: 0, iconic: 8, legendary: 10, epic: 16 },
-        // TODO: swap these placeholders for the real item names
         itemNames: {
             iconic: placeholderNames('iconic', 8),
             legendary: placeholderNames('legendary', 10),
@@ -56,20 +55,20 @@ export const EVENTS = {
 const noItems = { mythic: 0, iconic: 0, legendary: 0, epic: 0 };
 
 // One-click starting points for the Cost Calculator.
-// "template" presets are illustrative formats, not records of a specific event.
+// "Example" presets are illustrative formats, not records of a specific event.
 export const CALC_PRESETS = [
     {
         id: 'godzilla',
         name: 'Godzilla Event',
         tag: 'Past event · Nov 2026',
-        description: '35 items, 2 free packs, Dorsal Dagger by the last pack.',
+        description: '35 items. The last pack guarantees the Dorsal Dagger.',
         config: EVENTS.GODZILLA
     },
     {
         id: 'heirloom',
         name: 'Heirloom Shards',
         tag: 'Standard Apex Packs',
-        description: '0.045% per pack, guaranteed by pack 500.',
+        description: 'Tiny chance in every pack, guaranteed by pack 500.',
         config: {
             tiers: noItems,
             packCostAC: 100,
@@ -82,8 +81,8 @@ export const CALC_PRESETS = [
     {
         id: 'classic',
         name: 'Classic Collection',
-        tag: 'Template',
-        description: '24 items at 700 AC, final reward for the full set.',
+        tag: 'Example',
+        description: '24 items. Collect them all to get the reward.',
         config: {
             tiers: { mythic: 0, iconic: 0, legendary: 8, epic: 16 },
             packCostAC: 700,
@@ -96,8 +95,8 @@ export const CALC_PRESETS = [
     {
         id: 'themed',
         name: 'Themed Event',
-        tag: 'Template · no pity',
-        description: 'Duplicates allowed, 0.5% chase item, no guarantee.',
+        tag: 'Example · no guarantee',
+        description: 'Items can repeat and the reward is never guaranteed.',
         config: {
             tiers: { mythic: 0, iconic: 0, legendary: 6, epic: 6 },
             packCostAC: 400,

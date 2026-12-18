@@ -12,7 +12,7 @@ Open Apex Packs, replay past collection events, and see what an event really cos
 |---|---|
 | **Apex Packs** | Standard 3-item packs with Legendary pity (30) and Heirloom pity (500), live pity meters, rarity totals and a spend tracker. Open 1 to 500 packs at once. |
 | **Godzilla Event** | Replay of the Nov 2026 collection event: 35 items, no duplicates, 2 free packs, 1,000 AC per pack, and one mythic, the Dorsal Dagger: 0.045% in every pack, guaranteed in the last. Open 1 or 4 packs at once. |
-| **Cost Calculator** | Quick presets or a fully custom event. Shows the exact average, median, 90th-percentile and worst-case cost, a budget check, and a Monte Carlo simulation of up to 200k players. |
+| **Cost Calculator** | Pick an event, see what its main reward really costs in plain words, and check what your budget gets you. Optional: enter your own event, or test it on up to 200k virtual players. |
 
 - **Sound:** procedurally generated with the Web Audio API, so there are no audio files. Soft by default.
 - **Hyper mode:** louder slot sounds, jackpot banners, screen flashes and shakes.

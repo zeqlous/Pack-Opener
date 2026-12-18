@@ -72,7 +72,7 @@ function buildCollectionGrid() {
         return tile;
     });
     rewardTile = makeTile('reward reward-tile', `Mythic ${EVENT.finalReward.type}`, REWARD_NAME, SVG_MAP.reward);
-    el.collection.appendChild(rewardTile);
+    el.collection.prepend(rewardTile);
 }
 
 function setTileOwned(tile, owned) {

@@ -201,66 +201,80 @@
             <div class="hero">
                 <p class="eyebrow">Know before you buy</p>
                 <h1>Event Cost Calculator</h1>
-                <p class="lede">Pick an event or build your own: see the average bill, the unlucky bill and the worst case before you spend.</p>
+                <p class="lede">Pick an event to see what its main reward really costs, in dollars.</p>
             </div>
 
-            <h2 class="section-heading">Quick presets</h2>
+            <h2 class="step-heading"><span class="step-num" aria-hidden="true">1</span>Pick an event</h2>
             <div id="calc-presets" class="preset-grid"></div>
 
-            <div class="calc-custom">
-            <h2 class="section-heading">Customize</h2>
-            <form id="calc-form" class="calc-form" autocomplete="off">
-                <fieldset>
-                    <legend>Collection</legend>
-                    <label class="mythic-text">Mythic items <input type="number" name="mythic" min="0" step="1" inputmode="numeric"></label>
-                    <label class="iconic-text">Iconic items <input type="number" name="iconic" min="0" step="1" inputmode="numeric"></label>
-                    <label class="legendary-text">Legendary items <input type="number" name="legendary" min="0" step="1" inputmode="numeric"></label>
-                    <label class="epic-text">Epic items <input type="number" name="epic" min="0" step="1" inputmode="numeric"></label>
-                    <label>Already owned <input type="number" name="startOwned" min="0" step="1" inputmode="numeric"></label>
-                </fieldset>
-
-                <fieldset>
-                    <legend>Packs</legend>
-                    <label>Pack price (AC) <input type="number" name="packCostAC" min="0" step="50" inputmode="numeric"></label>
-                    <label>Free packs <input type="number" name="freePacks" min="0" step="1" inputmode="numeric"></label>
-                    <label>Event items per pack <input type="number" name="eventItemsPerPack" min="1" step="1" inputmode="numeric"></label>
-                    <label>USD per 1,000 AC <input type="number" name="usdPer1000" min="0" step="0.01" inputmode="decimal"></label>
-                    <label class="check-label"><input type="checkbox" name="allowDuplicates"> Duplicates can drop</label>
-                </fieldset>
-
-                <fieldset>
-                    <legend>Final reward</legend>
-                    <label>Reward name <input type="text" name="rewardName" maxlength="40"></label>
-                    <label>Drop chance per pack (%) <input type="number" name="chancePercent" min="0" max="100" step="0.005" inputmode="decimal"></label>
-                    <label>Hard pity (pack #) <input type="number" name="pityPacks" min="0" step="1" inputmode="numeric" placeholder="0 = none"></label>
-                    <label class="check-label"><input type="checkbox" name="grantOnCompletion"> Guaranteed for the full collection</label>
-                    <label class="check-label"><input type="checkbox" name="isLastItem"> Reward is the set's last item</label>
-                </fieldset>
-            </form>
-            </div>
-
-            <div class="calc-results calc-bill">
-                <h2 class="section-heading">The bill</h2>
-                <div id="calc-exact" class="stat-cards" aria-live="polite"></div>
-
-                <div class="budget-box">
-                    <label for="calc-budget">Budget check: what does <span class="money-text">$</span>
-                        <input type="number" id="calc-budget" min="0" step="5" value="50" inputmode="decimal"> get me?</label>
-                    <p id="calc-budget-result" aria-live="polite"></p>
+            <div class="calc-columns">
+                <div class="calc-col">
+                    <h2 class="step-heading"><span class="step-num" aria-hidden="true">2</span>See what it costs</h2>
+                    <div id="calc-exact" class="answer-box" aria-live="polite"></div>
                 </div>
 
+                <div class="calc-col">
+                    <h2 class="step-heading"><span class="step-num" aria-hidden="true">3</span>Check your budget</h2>
+                    <div class="budget-box">
+                        <div class="budget-input">
+                            <label for="calc-budget">I want to spend</label>
+                            <span class="money-field"><span aria-hidden="true">$</span><input type="number" id="calc-budget" min="0" step="5" value="50" inputmode="decimal"></span>
+                            <div class="batch-group" id="calc-budget-quick" role="group" aria-label="Common budgets">
+                                <button type="button" class="step-btn" data-budget="20">$20</button>
+                                <button type="button" class="step-btn" data-budget="50">$50</button>
+                                <button type="button" class="step-btn" data-budget="100">$100</button>
+                                <button type="button" class="step-btn" data-budget="200">$200</button>
+                            </div>
+                        </div>
+                        <div id="calc-budget-result" aria-live="polite"></div>
+                    </div>
+                </div>
             </div>
 
-            <div class="calc-results calc-simulation">
-                <h2 class="section-heading">Simulation</h2>
+            <div class="calc-optional">
+            <details class="calc-more" id="calc-custom">
+                <summary><span class="more-title">Change the details</span><span class="more-desc">Set your own items, prices and odds</span></summary>
+                <form id="calc-form" class="calc-form" autocomplete="off">
+                    <fieldset>
+                        <legend>Items in the event</legend>
+                        <label class="mythic-text"><span>Mythic</span><input type="number" name="mythic" min="0" step="1" inputmode="numeric"></label>
+                        <label class="iconic-text"><span>Iconic</span><input type="number" name="iconic" min="0" step="1" inputmode="numeric"></label>
+                        <label class="legendary-text"><span>Legendary</span><input type="number" name="legendary" min="0" step="1" inputmode="numeric"></label>
+                        <label class="epic-text"><span>Epic</span><input type="number" name="epic" min="0" step="1" inputmode="numeric"></label>
+                        <label><span>Items you already own</span><input type="number" name="startOwned" min="0" step="1" inputmode="numeric"></label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Packs</legend>
+                        <label><span>Price of one pack<small>In Apex Coins (AC)</small></span><input type="number" name="packCostAC" min="0" step="50" inputmode="numeric"></label>
+                        <label><span>Free packs</span><input type="number" name="freePacks" min="0" step="1" inputmode="numeric"></label>
+                        <label><span>Event items in each pack</span><input type="number" name="eventItemsPerPack" min="1" step="1" inputmode="numeric"></label>
+                        <label><span>Price of 1,000 AC<small>In dollars</small></span><input type="number" name="usdPer1000" min="0" step="0.01" inputmode="decimal"></label>
+                        <label class="check-label"><input type="checkbox" name="allowDuplicates"><span>Items can repeat<small>You may pull something you already have</small></span></label>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Main reward</legend>
+                        <label><span>Name</span><input type="text" name="rewardName" maxlength="40"></label>
+                        <label><span>Chance in each pack<small>In %. Heirlooms are 0.045</small></span><input type="number" name="chancePercent" min="0" max="100" step="0.005" inputmode="decimal"></label>
+                        <label><span>Guaranteed by pack number<small>0 means never</small></span><input type="number" name="pityPacks" min="0" step="1" inputmode="numeric"></label>
+                        <label class="check-label"><input type="checkbox" name="grantOnCompletion"><span>Guaranteed for collecting everything<small>You get it once you own every item</small></span></label>
+                        <label class="check-label"><input type="checkbox" name="isLastItem"><span>It takes a pack of its own<small>One more pack after the other items</small></span></label>
+                    </fieldset>
+                </form>
+            </details>
+
+            <details class="calc-more" id="calc-simulation">
+                <summary><span class="more-title">Test it with virtual players</span><span class="more-desc">Watch how thousands of people would do</span></summary>
                 <div class="sim-controls">
-                    <label>Players to simulate <input type="number" id="calc-players" min="100" max="200000" step="100" value="10000"></label>
+                    <label>Number of players <input type="number" id="calc-players" min="100" max="200000" step="100" value="10000"></label>
                     <button type="button" id="calc-sim-btn" class="btn btn-primary">Simulate</button>
                 </div>
                 <div id="calc-sim-progress" class="meter-track sim-progress" hidden><div class="meter-fill"></div></div>
                 <div id="calc-sim" class="stat-cards" aria-live="polite"></div>
                 <div id="calc-histogram" class="histogram"></div>
+            </details>
             </div>
+
+            <p class="calc-foot">AC means Apex Coins, the in-game currency. Prices assume 1,000 AC costs about $10, and free packs are already taken off.</p>
         </section>
     </main>
 

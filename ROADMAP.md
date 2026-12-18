@@ -1,7 +1,6 @@
 # Roadmap
 
 ## Next up
-- [ ] **Real Godzilla item names and art:** replace the placeholder names in `config.js` and add an event banner.
 - [ ] **Shareable calculator links:** encode the calculator inputs in the URL so a setup can be sent to someone.
 - [ ] **Session history:** a log of notable pulls (Legendary+, heirlooms) with pack numbers.
 
